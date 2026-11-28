@@ -127,7 +127,11 @@
     @apply font-sans;
     overflow-x: clip;
     -webkit-text-size-adjust: 100%;
-    scroll-padding-top: 5rem;
+    /* The phone header wraps its nav onto a second row. */
+    scroll-padding-top: 7.5rem;
+    @variant sm {
+      scroll-padding-top: 5rem;
+    }
     caret-color: var(--copy-600);
     accent-color: var(--copy-600);
     scrollbar-color: var(--paper-300) transparent;
@@ -247,6 +251,25 @@
 .kb-key[data-pressed] .kb-cap {
   background: var(--foreground);
   color: var(--card);
+}
+
+/* Phones: only the letter keys, so each one stays big enough to read. */
+@container (width < 32rem) {
+  .kb-wrap:not([data-still]) .kb {
+    --u: min(2.6rem, calc((100cqi - 2px) / 11.5));
+    width: calc(var(--u) * 11.5);
+    height: calc(var(--u) * 3);
+  }
+  .kb-wrap:not([data-still]) .kb-key {
+    left: calc((var(--x) - 1.5) * var(--u));
+    top: calc((var(--y) - 1) * var(--u));
+  }
+  .kb-wrap:not([data-still]) .kb-key[data-extra] {
+    display: none;
+  }
+  .kb-wrap:not([data-still]) .kb-cap {
+    font-size: max(0.6875rem, calc(var(--u) * 0.4));
+  }
 }
 
 /* Icons keep a stroke that matches the bold labels beside them, at any size. */

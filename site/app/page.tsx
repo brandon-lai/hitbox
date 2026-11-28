@@ -11,16 +11,16 @@ const SLIPS: { kind: SlipKind; name: string; typed: string; meant: string; why: 
   { kind: "swap", name: "Swapped pair", typed: "teh", meant: "the", why: "Two keys land in the wrong order, usually one from each hand." },
   { kind: "replace", name: "Neighbour key", typed: "morninf", meant: "morning", why: "A finger lands on the key next door." },
   { kind: "delete", name: "Extra key", typed: "thhe", meant: "the", why: "A key bounces, or a finger grazes the one beside it." },
-  { kind: "insert", name: "Dropped key", typed: "repot", meant: "report", why: "A press doesn't register, often in a double letter." },
+  { kind: "insert", name: "Dropped key", typed: "repot", meant: "report", why: "A press doesn’t register, often in a double letter." },
 ]
 
 const RULES: { title: string; body: string }[] = [
   { title: "Only the keys next door", body: "A key is only ever read as itself or a physical neighbour. A distant key is never swapped in." },
   { title: "One backspace undoes it", body: "Press Backspace right after a fix and you get exactly what you typed, and that word is left alone." },
-  { title: "Your words win", body: "Names, slang and jargon you type often are learned and never changed. So is anything macOS's spell checker knows." },
+  { title: "Your words win", body: "Names, slang and jargon you type often are learned and never changed. So is anything macOS’s spell checker knows." },
   { title: "Hands off shortcuts", body: "Nothing happens while ⌘, ⌃ or ⌥ is held, and it starts fresh whenever you click or move the cursor." },
   { title: "Stays out of the way", body: "Off in password fields, terminals, code editors, games and remote desktops. One shortcut pauses it." },
-  { title: "Nothing leaves your Mac", body: "No network connections and no stored text. It keeps counts, so it can show you how it's doing." },
+  { title: "Nothing leaves your Mac", body: "No network connections and no stored text. It keeps counts, so it can show you how it’s doing." },
 ]
 
 export default function Home() {
@@ -31,10 +31,10 @@ export default function Home() {
       <section className="mx-auto max-w-6xl px-5 pt-16 pb-10 sm:px-8 sm:pt-24">
         <div className="max-w-3xl">
           <h1 className="rise text-[clamp(2.5rem,7vw,4.5rem)]" style={{ "--i": 0 } as React.CSSProperties}>
-            Your fingers slip. Your words don’t.
+            Slipped a key? Hitbox noticed.
           </h1>
           <p className="rise mt-6 max-w-2xl text-xl text-muted-foreground sm:text-2xl" style={{ "--i": 1 } as React.CSSProperties}>
-            Hitbox reads every key with its neighbours, then quietly fixes the slip.
+            It fixes the slips it’s sure of, and leaves your words alone.
           </p>
           <div className="rise mt-8 flex flex-wrap items-center gap-3" style={{ "--i": 2 } as React.CSSProperties}>
             <Link href="/download" className={buttonVariants({ size: "lg" })}>
@@ -111,7 +111,7 @@ export default function Home() {
               The bar it has to clear: at least 40% of your slips caught, and fewer than one wrong fix in every 1,000 words.
             </p>
           </div>
-          <figure className="grid content-start gap-3 rounded-xl bg-card p-5 shadow-border">
+          <figure className="grid content-start gap-3 self-start rounded-xl bg-card p-5 shadow-border">
             <figcaption className="text-sm font-bold text-muted-foreground">The menu bar, after a week of watching</figcaption>
             <div className="grid gap-1 rounded-lg bg-background p-3 text-sm">
               <p>Hitbox is watching. It changes nothing</p>
@@ -133,15 +133,16 @@ export default function Home() {
             </h2>
             <p className="text-muted-foreground">
               {words(RESULTS.dataset.participants)} people typing on laptops, from a public study of 168,000 typists. Hitbox never
-              saw these people while it was being tuned. It catches fewer slips than macOS autocorrect, and makes{" "}
-              {autocorrectRatio()} times fewer wrong fixes.
+              saw these people while it was being tuned. It caught about one slip in five, fewer than macOS autocorrect, and made{" "}
+              {autocorrectRatio()} times fewer wrong fixes. Your own number while watching will read lower: it only counts slips you go
+              back and fix yourself.
             </p>
             <Link href="/benchmark" className={cn(buttonVariants({ variant: "link" }), "w-fit")}>
               Every variant, and how it was measured
               <ArrowRight aria-hidden="true" />
             </Link>
           </div>
-          <div className="overflow-x-auto rounded-xl bg-card shadow-border">
+          <div className="self-start overflow-x-auto rounded-xl bg-card shadow-border">
             <table className="w-full text-left">
               <caption className="sr-only">Hitbox against macOS autocorrect on the held-out test typists</caption>
               <thead className="text-sm text-muted-foreground">
@@ -199,7 +200,7 @@ export default function Home() {
               Start by watching
             </h2>
             <p className="text-muted-foreground">
-              Version {SITE.version}. It changes nothing until your own typing says it should.
+              Version {SITE.version}. It changes nothing until you turn fixing on, and shows you first how it would have done.
             </p>
           </div>
           <Link href="/download" className={buttonVariants({ size: "lg" })}>

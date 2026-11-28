@@ -12,7 +12,7 @@ const mono = Atkinson_Hyperlegible_Mono({ subsets: ["latin"], weight: ["400", "7
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: { default: "Hitbox: your fingers slip, your words don't", template: "%s · Hitbox" },
+  title: { default: "Hitbox: careful fixes for slipped keys on a Mac", template: "%s · Hitbox" },
   description:
     "A Mac menu bar app that reads each key you press with its neighbours and quietly puts back the word you meant. Free, open source, and nothing leaves your Mac.",
   openGraph: { type: "website", siteName: "Hitbox", url: SITE.url },

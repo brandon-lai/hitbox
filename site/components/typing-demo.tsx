@@ -9,7 +9,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { ProofMark, slipKind } from "@/components/proof-mark"
 
 type Preset = "careful" | "balanced" | "eager"
-type Fix = { id: number; typed: string; fixed: string }
+type Fix = { id: number; typed: string; fixed: string; start: number; undone?: boolean }
 type Press = { pressed: number; meant: number; areas: Map<number, number> }
 
 const SAMPLE = "I think teh qiuck brwon fox jumpd over the lazy dog becuase it wsa hungry. "
@@ -143,7 +143,7 @@ export function TypingDemo() {
               outCaret = start + fixed.length + 1
               lastFix.current = { start, typed: word, fixed, boundary: ch }
               const id = nextId.current++
-              setFixes((f) => [{ id, typed: word, fixed }, ...f].slice(0, 4))
+              setFixes((f) => [{ id, typed: word, fixed, start }, ...f].slice(0, 4))
               setStatus(`Fixed ${word} to ${fixed}. Press Backspace to put it back.`)
             }
           }
@@ -159,6 +159,7 @@ export function TypingDemo() {
         out = prev.slice(0, fix.start) + fix.typed + prev.slice(fix.start + fix.fixed.length + 1)
         outCaret = fix.start + fix.typed.length
         locked.current.add(fix.start)
+        setFixes((f) => f.map((x, i) => (i === 0 && x.start === fix.start ? { ...x, undone: true } : x)))
         setStatus(`Put back ${fix.typed}.`)
       } else {
         times.current = []
@@ -178,6 +179,9 @@ export function TypingDemo() {
   }
 
   const clear = () => {
+    if (timer.current) clearTimeout(timer.current)
+    timer.current = null
+    setAutoTyping(false)
     valueRef.current = ""
     setValue("")
     setFixes([])
@@ -255,7 +259,7 @@ export function TypingDemo() {
         />
         <p id="demo-help" className="text-sm text-muted-foreground">
           {failed
-            ? "The decoder didn't load. Reload the page to try again."
+            ? "The decoder didn’t load. Reload the page to try again."
             : ready
               ? "A word is fixed when you finish it. Press Backspace right after to put it back."
               : "Loading the decoder (about 1 MB)…"}
@@ -273,6 +277,7 @@ export function TypingDemo() {
                   key={`${layer}${i}`}
                   className="kb-key"
                   data-wide={k.label.length > 1 ? "" : undefined}
+                  data-extra={k.code === null || k.label === "'" ? "" : undefined}
                   data-pressed={press && k.code === press.pressed ? "" : undefined}
                   data-meant={press && k.code === press.meant && press.meant !== press.pressed ? "" : undefined}
                   style={{ "--x": k.x, "--y": k.y, "--w": k.w } as React.CSSProperties}
@@ -296,7 +301,7 @@ export function TypingDemo() {
               .sort((a, b) => b[1] - a[1])
               .slice(0, 3)
               .map(([c, p]) => `${letter(c)} ${p >= 0.995 ? ">99" : p < 0.005 ? "<1" : Math.round(p * 100)}%`)
-              .join(" · ")}
+              .join(", ")}
           </>
         ) : (
           "Each key you press lights up with its hit area: how likely it, or a neighbour, was the key you meant."
@@ -309,13 +314,23 @@ export function TypingDemo() {
       {fixes.length > 0 && (
         <ul className="grid gap-2" aria-label="Fixes so far">
           {fixes.map((f) => (
-            <li key={f.id} className="flex items-center gap-3 rounded-lg bg-card px-3 py-2 shadow-border">
+            <li key={f.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-card px-3 py-2 shadow-border">
               <ProofMark kind={slipKind(f.typed, f.fixed)} className="h-5 w-9 shrink-0" />
-              <span className="font-mono text-muted-foreground line-through decoration-mark decoration-2">{f.typed}</span>
-              <span aria-hidden="true" className="text-muted-foreground">
-                →
-              </span>
-              <span className="font-mono font-bold">{f.fixed}</span>
+              {f.undone ? (
+                <>
+                  <span className="font-mono font-bold">{f.typed}</span>
+                  <span className="text-sm text-muted-foreground">put back, as you typed it</span>
+                </>
+              ) : (
+                <>
+                  <span className="font-mono text-muted-foreground line-through decoration-mark decoration-2">{f.typed}</span>
+                  <span aria-hidden="true" className="text-muted-foreground">
+                    →
+                  </span>
+                  <span className="sr-only">changed to</span>
+                  <span className="font-mono font-bold">{f.fixed}</span>
+                </>
+              )}
             </li>
           ))}
         </ul>

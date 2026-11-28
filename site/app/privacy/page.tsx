@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 const KEPT = [
   ["Counts", "How many words, slips, fixes, undos and backspaces, per day and per setting."],
   ["Your slip pattern", "Letter pairs like “typed w, meant e”, and how fast your real double letters are."],
-  ["Hashes", "Fixes you undid, and unfamiliar words you’ve typed once or twice, kept as salted 64-bit hashes that can’t be read back."],
+  ["Hashes", "Fixes you undid, and unfamiliar words you’ve typed once or twice, kept as salted hashes rather than text."],
   ["Your words", "Words you’ve typed three times or restored twice, so you can see and remove them in Settings."],
 ] as const
 
@@ -21,9 +21,9 @@ export default function Privacy() {
       </p>
 
       <h2 className="mt-12 text-2xl">What it keeps</h2>
-      <dl className="mt-4 grid gap-4">
+      <dl className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2">
         {KEPT.map(([name, body]) => (
-          <div key={name} className="grid gap-1 border-l-2 border-mark pl-4">
+          <div key={name} className="grid content-start gap-1 border-t-2 border-mark pt-3">
             <dt className="font-bold">{name}</dt>
             <dd className="text-muted-foreground">{body}</dd>
           </div>

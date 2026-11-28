@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og"
 import { IMAGE_TOKENS as T } from "@/lib/design"
 
-export const alt = "Hitbox: the word “teh” with a proofreader’s transpose mark, and the line: your fingers slip, your words don’t."
+export const alt = "Hitbox: the word “teh” with a proofreader’s transpose mark, corrected to “the”, and the line: slipped a key? Hitbox noticed."
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
 
@@ -26,7 +26,7 @@ export default function OpenGraphImage() {
           <div style={{ fontSize: 190, fontWeight: 700, color: T.copy, letterSpacing: -6, lineHeight: 1 }}>the</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <div style={{ fontSize: 52, fontWeight: 700, color: T.ink }}>Your fingers slip. Your words don’t.</div>
+          <div style={{ fontSize: 52, fontWeight: 700, color: T.ink }}>Slipped a key? Hitbox noticed.</div>
           <div style={{ fontSize: 30, color: T.muted }}>A Mac menu bar app that fixes typing slips, on your Mac.</div>
         </div>
       </div>

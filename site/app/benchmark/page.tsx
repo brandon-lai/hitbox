@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { Badge } from "@/components/ui/badge"
-import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { RESULTS, pct, per1000, variant, words } from "@/lib/results"
 import { SITE } from "@/lib/site"
 
@@ -22,15 +22,12 @@ export default function Benchmark() {
         </p>
       </div>
 
-      <div className="mt-10 overflow-hidden rounded-xl bg-card shadow-border">
-        <Table>
-          <TableCaption className="px-4 pb-4 text-left">
-            {RESULTS.dataset.name}: {words(RESULTS.dataset.alignedSentences)} sentences, {words(careful.words)} words. Regenerate with{" "}
-            <code className="font-mono">hitbox-cli bench aalto</code>.
-          </TableCaption>
+      {/* The sticky first column would paint over a ring on the scroller itself, so the card draws it. */}
+      <div className="mt-10 overflow-hidden rounded-xl bg-card shadow-border has-[[role=region]:focus-visible]:outline-2 has-[[role=region]:focus-visible]:outline-offset-2 has-[[role=region]:focus-visible]:outline-ring has-[[role=region]:focus-visible]:outline-solid *:focus-visible:outline-none">
+        <Table scrollLabel="Benchmark results, scrolls sideways">
           <TableHeader>
             <TableRow>
-              <TableHead className="px-4">Variant</TableHead>
+              <TableHead className="sticky left-0 z-10 bg-card px-4">Variant</TableHead>
               <TableHead>Acts at</TableHead>
               <TableHead className="text-right">Slips fixed</TableHead>
               <TableHead className="text-right">Wrong / 1,000 words</TableHead>
@@ -40,7 +37,7 @@ export default function Benchmark() {
           <TableBody>
             {RESULTS.variants.map((v) => (
               <TableRow key={v.id} className={v.id === "V4" ? "bg-mark-wash" : undefined}>
-                <TableCell className="px-4 whitespace-normal">
+                <TableCell className={`sticky left-0 z-10 min-w-36 px-4 whitespace-normal ${v.id === "V4" ? "bg-mark-wash" : "bg-card"}`}>
                   <span className="font-mono text-sm text-muted-foreground">{v.id}</span> {v.label}
                   {v.id === "V4" && (
                     <Badge variant="mark" className="ml-2">
@@ -57,6 +54,10 @@ export default function Benchmark() {
           </TableBody>
         </Table>
       </div>
+      <p className="mt-3 text-sm text-muted-foreground">
+        {RESULTS.dataset.name}: {words(RESULTS.dataset.alignedSentences)} sentences, {words(careful.words)} words. Regenerate with{" "}
+        <code className="font-mono">hitbox-cli bench aalto</code>.
+      </p>
 
       <div className="mt-16 grid gap-12 lg:grid-cols-2">
         <section aria-labelledby="read">

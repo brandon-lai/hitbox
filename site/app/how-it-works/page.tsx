@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { Kbd } from "@/components/ui/kbd"
+import { HitAreaFigure } from "@/components/hit-area-figure"
 import { RESULTS, variant } from "@/lib/results"
 
 export const metadata: Metadata = {
@@ -25,9 +26,9 @@ export default function HowItWorks() {
         press has no point. It just says “w”. So Hitbox can’t resize anything. It reinterprets the key afterwards, from four signals.
       </p>
 
-      <dl className="mt-10 grid gap-5">
+      <dl className="mt-10 grid gap-x-8 gap-y-6 sm:grid-cols-2">
         {SIGNALS.map(([name, body]) => (
-          <div key={name} className="grid gap-1 border-l-2 border-mark pl-4">
+          <div key={name} className="grid content-start gap-1 border-t-2 border-mark pt-3">
             <dt className="font-bold">{name}</dt>
             <dd className="text-muted-foreground">{body}</dd>
           </div>
@@ -40,6 +41,7 @@ export default function HowItWorks() {
         meant; a key outside it never is. That’s the anchor rule, borrowed from Microsoft Research’s work on touch keyboards: no
         prediction, however confident, can turn a key into a distant one.
       </p>
+      <HitAreaFigure />
 
       <h2 className="mt-16 text-3xl">The decoder</h2>
       <p className="mt-4 text-muted-foreground">
@@ -66,7 +68,11 @@ export default function HowItWorks() {
 
       <h2 className="mt-16 text-3xl">Rules that protect trust</h2>
       <ul className="mt-4 grid list-disc gap-3 pl-5 text-muted-foreground marker:text-mark">
-        <li>A fix shows up when you finish a word, so it sees the whole word. A per-key mode exists, but on real typing it doubled the wrong fixes for a few more catches, so it’s marked experimental.</li>
+        <li>
+          A fix shows up when you finish a word, so it sees the whole word. A per-key mode exists, but on real typing it made{" "}
+          {(variant("V4+K").wrongPer1000 / careful.wrongPer1000).toFixed(1)} times the wrong fixes for{" "}
+          {Math.round((variant("V4+K").fixedShare - careful.fixedShare) * 100)} more slips in every hundred, so it’s marked experimental.
+        </li>
         <li>Backspace right after a fix restores exactly what you typed and locks that word. Each undo makes the same fix need more evidence next time.</li>
         <li>A word you’ve typed three times, or restored twice, becomes yours and is never changed.</li>
         <li>

@@ -263,7 +263,7 @@ struct PrivacyTab: View {
             Section("What Hitbox keeps") {
                 Text("Counts: how many words, slips, fixes and backspaces, per day.")
                 Text("Your slip pattern as letter pairs, like “typed w, meant e”.")
-                Text("Fixes you undid, and words you typed, kept only as scrambled hashes.")
+                Text("Fixes you undid, and unfamiliar words you typed, kept as salted hashes rather than text.")
                 Text("The words you made yours, so you can see and remove them.")
                 Text("Never the text you type. Hitbox makes no network connections.").bold()
             }
