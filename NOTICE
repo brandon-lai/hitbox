@@ -1,0 +1,27 @@
+Hitbox
+Copyright 2026 Brandon Lai and contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Language models
+  The word and character models are built from English sentences in the Tatoeba
+  corpus (https://tatoeba.org), licensed CC BY 2.0 FR. Attribution: Tatoeba
+  contributors. The models are statistics derived from those sentences.
+
+Spell checking
+  On a Mac, Hitbox asks Apple's built-in spell checker (NSSpellChecker) whether a
+  word is already a word before changing it. No dictionary data is bundled.
+
+Benchmark data (not included, not trained on)
+  The benchmark scores Hitbox on the Aalto 136M Keystrokes dataset:
+  Vivek Dhakal, Anna Maria Feit, Per Ola Kristensson, Antti Oulasvirta.
+  Observations on Typing from 136 Million Keystrokes. CHI 2018.
+  https://userinterfaces.aalto.fi/136Mkeystrokes/
+  It is licensed for non-commercial use with attribution. It is downloaded by
+  bench/fetch-aalto.sh and never redistributed. The participants are split in
+  two by id. The "dev" half was used to look at errors, to calibrate how often
+  the synthetic tuning set slips onto a distant key, and to choose the three
+  presets (careful, balanced, eager) among 135 threshold settings. The language
+  models are not trained on it. The "test" half is only ever scored.
+  A commercial build would need to re-derive those three presets from data it is
+  licensed to use, such as each person's own shadow-mode counts.

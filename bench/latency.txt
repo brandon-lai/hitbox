@@ -1,0 +1,4 @@
+shadow: 81997 keys · p50 0.2 µs · p99 310.9 µs · max 1931 µs · word ends p99 585.4 µs
+wordEnd: 81997 keys · p50 0.2 µs · p99 261.3 µs · max 945 µs · word ends p99 405.2 µs
+keystroke: 81997 keys · p50 0.5 µs · p99 309.0 µs · max 1639 µs · word ends p99 752.7 µs
+Models loaded in 0.04 s · resident 92 MB

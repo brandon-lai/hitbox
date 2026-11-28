@@ -1,0 +1,258 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* One scheme: daylight at a laptop (DESIGN.md). Dark tokens would go on [data-theme="dark"]. */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-destructive-hover: var(--destructive-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --color-link: var(--link);
+  --color-well: var(--well);
+  --color-mark: var(--mark);
+  --color-mark-soft: var(--mark-soft);
+  --color-mark-wash: var(--mark-wash);
+  --color-mark-ink: var(--mark-ink);
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+  --shadow-border: var(--shadow-border);
+  --shadow-border-hover: var(--shadow-border-hover);
+  --shadow-key: var(--shadow-key);
+  --shadow-float: var(--shadow-float);
+  --ease-out: var(--ease-out);
+}
+
+:root {
+  color-scheme: light;
+
+  /* Primitives, by hue. Generated with culori in OKLCH; DESIGN.md lists the measured pairs. */
+  --paper-0: #fcfeff;
+  --paper-50: #f6fafd;
+  --paper-100: #eff3f6;
+  --paper-200: #e3e7ea;
+  --paper-300: #ced5dc;
+  --paper-400: #9fa6ac;
+  --paper-500: #7a8187;
+  --paper-600: #5e646a;
+  --paper-700: #484e53;
+  --paper-800: #30363b;
+  --paper-900: #1d2227;
+  --paper-950: #0d1217;
+  --copy-50: #ecf7ff;
+  --copy-100: #d2ecff;
+  --copy-200: #b1deff;
+  --copy-500: #0089c9;
+  --copy-600: #0070a6;
+  --copy-700: #005b88;
+  --copy-900: #00314c;
+  /* Non-photo blue: the editor's pencil. Marks and hit areas only, never text. */
+  --pencil-200: #b1e9f7;
+  --pencil-300: #85ddf3;
+  --pencil-400: #5acce9;
+  --rouge-600: #b42318;
+  --rouge-700: #912018;
+
+  /* Roles. Components use only these. */
+  --background: var(--paper-50);
+  --foreground: var(--paper-950);
+  --card: var(--paper-0);
+  --card-foreground: var(--paper-950);
+  --popover: var(--paper-0);
+  --popover-foreground: var(--paper-950);
+  --primary: var(--copy-600);
+  --primary-hover: var(--copy-700);
+  --primary-foreground: var(--paper-0);
+  --secondary: var(--paper-100);
+  --secondary-hover: var(--paper-200);
+  --secondary-foreground: var(--paper-950);
+  --muted: var(--paper-100);
+  --muted-foreground: var(--paper-600);
+  --accent: var(--paper-100);
+  --accent-foreground: var(--paper-950);
+  --destructive: var(--rouge-600);
+  --destructive-hover: var(--rouge-700);
+  --border: var(--paper-200);
+  --input: var(--paper-500);
+  --ring: var(--copy-600);
+  --link: var(--copy-700);
+  --well: var(--paper-100);
+  --mark: var(--pencil-400);
+  --mark-soft: var(--pencil-200);
+  --mark-wash: var(--copy-50);
+  --mark-ink: var(--copy-900);
+  --radius: 0.5rem;
+
+  /* Elevation: a hairline ring, a little lift, a little ambient; always over a transparent border. */
+  --shadow-border: 0 0 0 1px oklch(0.25 0.02 245 / 0.09), 0 1px 2px -1px oklch(0.25 0.02 245 / 0.08), 0 2px 4px 0 oklch(0.25 0.02 245 / 0.04);
+  --shadow-border-hover: 0 0 0 1px oklch(0.25 0.02 245 / 0.13), 0 1px 2px -1px oklch(0.25 0.02 245 / 0.1), 0 2px 4px 0 oklch(0.25 0.02 245 / 0.06);
+  --shadow-key: inset 0 -2px 0 0 oklch(0.25 0.06 240 / 0.35), 0 1px 2px 0 oklch(0.25 0.06 240 / 0.25);
+  --shadow-float: 0 0 0 1px oklch(0.25 0.02 245 / 0.08), 0 18px 40px -14px oklch(0.3 0.05 240 / 0.22), 0 6px 14px -6px oklch(0.25 0.02 245 / 0.12);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --dur-fast: 150ms;
+  --dur-enter: 300ms;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    @apply font-sans;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem;
+    caret-color: var(--copy-600);
+    accent-color: var(--copy-600);
+    scrollbar-color: var(--paper-300) transparent;
+  }
+  body {
+    @apply bg-background text-foreground;
+    overflow-x: clip;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    font-synthesis: none;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.12;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  a {
+    text-underline-offset: 0.18em;
+    text-decoration-thickness: 1px;
+  }
+  ::selection {
+    background: var(--copy-100);
+    color: var(--foreground);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Staged entrance, once per page: semantic chunks 100ms apart. Hidden only inside the keyframe,
+   so a page whose animation never runs is fully visible. Reduced motion keeps the fade. */
+@keyframes rise-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rise-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+    filter: blur(4px);
+  }
+}
+.rise {
+  animation: rise-fade var(--dur-enter) ease-out both;
+  animation-delay: calc(var(--i, 0) * 100ms);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation-name: rise-up;
+  }
+}
+
+/* The demo keyboard. Each halo is a hit area: how likely that key was the one you meant. */
+.kb-wrap {
+  container-type: inline-size;
+  isolation: isolate;
+}
+.kb {
+  --u: min(2.6rem, calc((100cqi - 2px) / 15.25));
+  position: relative;
+  width: calc(var(--u) * 15.25);
+  height: calc(var(--u) * 5);
+  margin-inline: auto;
+}
+.kb-key {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u) - 4px);
+  height: calc(var(--u) - 4px);
+  translate: calc(var(--w) * var(--u) / -2 + 2px) 0;
+}
+/* The halo sits behind the cap and spills past it: the key's hit area. */
+.kb-halo {
+  position: absolute;
+  inset: calc(var(--u) * -0.2);
+  border-radius: calc(var(--u) * 0.3);
+  background: var(--mark);
+  opacity: var(--p, 0);
+  pointer-events: none;
+  transition: opacity var(--dur-enter) ease-out;
+}
+.kb-key[data-meant] .kb-halo {
+  outline: 2px dashed var(--copy-600);
+  outline-offset: 1px;
+}
+.kb-cap {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: calc(var(--u) * 0.16);
+  background: var(--card);
+  box-shadow: var(--shadow-border);
+  font-family: var(--font-mono);
+  font-size: calc(var(--u) * 0.36);
+  line-height: 1;
+  color: var(--muted-foreground);
+  transition: background-color var(--dur-fast) ease-out, color var(--dur-fast) ease-out;
+}
+.kb-key[data-wide] .kb-cap {
+  font-family: var(--font-sans);
+  font-size: calc(var(--u) * 0.24);
+}
+.kb-key[data-pressed] .kb-cap {
+  background: var(--foreground);
+  color: var(--card);
+}
+
+/* Icons keep a stroke that matches the bold labels beside them, at any size. */
+@layer components {
+  [data-slot="button"] svg :is(path, line, polyline, circle, rect) {
+    vector-effect: non-scaling-stroke;
+    stroke-width: 2.2px;
+  }
+}

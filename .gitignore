@@ -1,0 +1,15 @@
+.DS_Store
+data/raw/
+data/aalto/
+engine/.build/
+engine/dist/
+engine/Models/*.bin
+engine/Models/heldout.txt
+site/node_modules/
+site/.next/
+site/.vercel/
+site/next-env.d.ts
+*.log
+.env
+.env.*
+!.env.example
