@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Decoder, type WordContext } from "@/lib/hitbox/decoder.ts"
-import { parseModels, type Models } from "@/lib/hitbox/model.ts"
+import type { Models } from "@/lib/hitbox/model.ts"
+import { loadModels } from "@/lib/hitbox/load.ts"
 import { KEYBOARD, SPACE, code, codes, letter, text } from "@/lib/hitbox/layout.ts"
 import { Button } from "@/components/ui/button"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
@@ -15,15 +16,6 @@ type Press = { pressed: number; meant: number; areas: Map<number, number> }
 const SAMPLE = "I think teh qiuck brwon fox jumpd over the lazy dog becuase it wsa hungry. "
 const BOUNDARY = /[\s.,!?;:"()\-/]/
 const SENTENCE_END = /[.!?\n]\s*$/
-
-let modelsPromise: Promise<Models> | null = null
-function loadModels(): Promise<Models> {
-  modelsPromise ??= fetch("/model.bin").then((r) => {
-    if (!r.ok) throw new Error(`model ${r.status}`)
-    return r.arrayBuffer().then(parseModels)
-  })
-  return modelsPromise
-}
 
 /** The letters of the word that ends at `end`, and where it starts. */
 function wordBefore(value: string, end: number) {

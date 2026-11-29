@@ -80,7 +80,8 @@ Two ramps and one pencil, generated with culori in OKLCH:
 
 - **Paper** (hue 245, chroma 0.006–0.012): cool bond paper, never pure white. `paper-50` is the page, `paper-0` the card, `paper-100` the well.
 - **Copy blue** (hue 240): the one thing you press. `copy-600` fills buttons; `copy-700` is the hover and the link colour.
-- **Pencil** (`#5acce9`): hit areas, proofreader's marks and rules. Decoration only, never text: it measures 1.78:1 on paper.
+- **Pencil** (`#5acce9`): hit areas, proofreader's marks and rules. Decoration only, never text: it measures 1.78:1 on paper. Where a mark is the only sign of something, as with the line under a word the typing test's Hitbox just fixed, `--mark-strong` (`copy-500`, 3.83:1 on a card) stands in.
+- **Rouge** (`rouge-600`, `rouge-700`): only for letters typed wrong in the typing test (`--slip`, 6.50:1 on a card; `--slip-strong`, 8.57:1, for extra letters), always with an underline or a strike as well.
 
 Rendered pairs, measured with `contrast.mjs` on every route at 1440 and 390 wide: 0 failures. The lowest is 5.36:1, for white on the primary button and for muted text on the well. Muted text on the page is 5.70:1, links 7.01:1, the focus ring 5.17:1. Input borders use `paper-500` (3.76:1) to clear the 3:1 boundary rule.
 

@@ -62,6 +62,10 @@ export default function Home() {
                 This is the decoder from the Mac app, running in your browser with 20,000 words instead of 43,000. The app also asks
                 macOS’s spell checker before changing a word, which a web page can’t.
               </p>
+              <Link href="/test" className={cn(buttonVariants({ variant: "link" }), "w-fit")}>
+                Or take a typing test, with Hitbox and without
+                <ArrowRight aria-hidden="true" />
+              </Link>
             </div>
             <TypingDemo />
           </div>

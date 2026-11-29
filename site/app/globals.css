@@ -36,6 +36,7 @@
   --color-mark-soft: var(--mark-soft);
   --color-mark-wash: var(--mark-wash);
   --color-mark-ink: var(--mark-ink);
+  --color-slip: var(--slip);
   --radius-sm: 0.375rem;
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
@@ -106,6 +107,11 @@
   --mark-soft: var(--pencil-200);
   --mark-wash: var(--copy-50);
   --mark-ink: var(--copy-900);
+  /* A mark that is the only sign of something, like a word Hitbox just fixed: 3.83:1 on a card. */
+  --mark-strong: var(--copy-500);
+  /* A letter typed wrong in the typing test. Always paired with an underline or a strike. */
+  --slip: var(--rouge-600);
+  --slip-strong: var(--rouge-700);
   --radius: 0.5rem;
 
   /* Elevation: a hairline ring, a little lift, a little ambient; always over a transparent border. */
@@ -269,6 +275,92 @@
   }
   .kb-wrap:not([data-still]) .kb-cap {
     font-size: max(0.6875rem, calc(var(--u) * 0.4));
+  }
+}
+
+/* The typing test: three lines of words. Letters you haven't reached are muted; slips are rouge and
+   underlined (extra letters struck through), so colour is never the only cue; a word Hitbox fixed
+   gets a blue line, the only sign of the fix, so it uses the stronger mark. */
+.tt-box {
+  position: relative;
+  height: calc(3 * 1.75em);
+  overflow: hidden;
+  /* Room for the caret before a line's first letter. */
+  padding-inline: 2px;
+  font-family: var(--font-mono);
+  font-size: clamp(1.25rem, 1rem + 1.1vw, 1.625rem);
+  line-height: 1.75;
+}
+.tt-box[data-blurred] {
+  filter: blur(5px);
+}
+.tt-box[data-blurred] .tt-caret {
+  visibility: hidden;
+}
+.tt-lines {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.6em;
+}
+.tt-word {
+  position: relative;
+  white-space: nowrap;
+}
+.tt-word[data-fixed]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0.2em;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--mark-strong);
+}
+.tt-l {
+  color: var(--muted-foreground);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 2px;
+}
+.tt-l[data-s="ok"] {
+  color: var(--foreground);
+}
+.tt-l[data-s="bad"] {
+  color: var(--slip);
+  text-decoration-line: underline;
+}
+.tt-l[data-s="extra"] {
+  color: var(--slip-strong);
+  text-decoration-line: line-through;
+}
+.tt-l[data-s="missed"] {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--slip);
+}
+.tt-caret {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--primary);
+  pointer-events: none;
+}
+@keyframes tt-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tt-box {
+    transition: filter var(--dur-fast) ease-out;
+  }
+  .tt-caret {
+    transition: translate 90ms ease-out;
+  }
+  .tt-caret[data-idle] {
+    animation: tt-blink 1s step-end infinite;
   }
 }
 

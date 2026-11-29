@@ -2,7 +2,7 @@
 
 **A Mac menu bar app that watches each keystroke, works out which key you meant from where the keys sit, how fast you pressed them and what you were writing, and quietly fixes the slip.** It's the physical-keyboard cousin of the iPhone's invisible hit-target resizing. A key press carries no touch point, so instead of resizing keys, Hitbox reinterprets them afterwards. Everything runs on your Mac.
 
-- Site and live demo: https://hitboxmac.vercel.app
+- Site and live demo: https://hitboxmac.vercel.app · [Typing test](https://hitboxmac.vercel.app/test), once without Hitbox and once with it
 - Download: [Hitbox 0.1.0](https://github.com/brandon-lai/hitbox/releases/tag/v0.1.0) (universal, macOS 14+)
 - Design: [DESIGN.md](DESIGN.md) · Benchmark: [bench/README.md](bench/README.md)
 

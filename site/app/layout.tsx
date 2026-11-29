@@ -57,6 +57,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               </p>
             </div>
             <nav aria-label="Footer" className="grid content-start gap-2 text-sm">
+              <Link className="text-link underline" href="/test">
+                Typing test
+              </Link>
               <Link className="text-link underline" href="/how-it-works">
                 How it works
               </Link>

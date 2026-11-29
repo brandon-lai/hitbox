@@ -7,9 +7,10 @@ import { KeyMark } from "@/components/key-mark"
 import { cn } from "@/lib/utils"
 
 const LINKS = [
+  { href: "/test", label: "Typing test" },
   { href: "/how-it-works", label: "How it works" },
   { href: "/benchmark", label: "Benchmark" },
-  { href: "/privacy", label: "Privacy" },
+  { href: "/privacy", label: "Privacy", wide: true },
 ]
 
 export function SiteNav() {
@@ -24,14 +25,16 @@ export function SiteNav() {
         <Link href="/download" className={cn(buttonVariants({ size: "sm" }), "ml-auto sm:order-last sm:ml-2")}>
           Download
         </Link>
-        <nav aria-label="Main" className="-mx-3 flex w-full items-center gap-1 pb-2 sm:mx-0 sm:ml-auto sm:w-auto sm:pb-0">
+        <nav aria-label="Main" className="-mx-2 flex w-[calc(100%+1rem)] items-center pb-2 sm:mx-0 sm:ml-auto sm:w-auto sm:gap-1 sm:pb-0">
           {LINKS.map((l) => (
             <Link
               key={l.href}
               href={l.href}
               aria-current={path === l.href ? "page" : undefined}
               className={cn(
-                "inline-flex min-h-10 items-center rounded-md px-3 text-[0.9375rem] whitespace-nowrap text-muted-foreground transition-[color,background-color] duration-150 ease-out hover:bg-secondary hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:decoration-mark aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8",
+                "inline-flex min-h-10 items-center rounded-md px-2 text-[0.9375rem] sm:px-3 whitespace-nowrap text-muted-foreground transition-[color,background-color] duration-150 ease-out hover:bg-secondary hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:decoration-mark aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8",
+                // The narrowest phones keep Privacy in the footer, so the rest fit on one row.
+                l.wide && "max-[375px]:hidden",
               )}
             >
               {l.label}
