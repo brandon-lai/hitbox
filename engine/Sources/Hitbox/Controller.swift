@@ -164,7 +164,7 @@ final class Controller: NSObject {
         panel.allowedContentTypes = [.json]
         NSApp.activate()
         guard panel.runModal() == .OK, let url = panel.url, let data = host.store?.export() else { return }
-        try? data.write(to: url)
+        do { try data.write(to: url, options: .atomic) } catch { NSAlert(error: error).runModal() }
     }
 
     func eraseEverything() {

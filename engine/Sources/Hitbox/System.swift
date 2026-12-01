@@ -24,6 +24,8 @@ enum SecureInput {
 }
 
 /// v1 knows the MacBook US key geometry. Other QWERTY Englishes share it; anything else is left alone.
+/// That includes input methods (Pinyin, Japanese, Korean): they compose text over an English layout, and
+/// a rewrite in the middle of that would scramble it.
 enum LayoutCheck {
     static let supported: Set<String> = [
         "com.apple.keylayout.US", "com.apple.keylayout.ABC", "com.apple.keylayout.USExtended",
@@ -32,8 +34,9 @@ enum LayoutCheck {
         "com.apple.keylayout.IrishExtended"
     ]
 
+    /// The input source you picked in the menu bar: a plain layout, or an input method's mode.
     static func current() -> (id: String, name: String) {
-        let source = TISCopyCurrentKeyboardLayoutInputSource().takeRetainedValue()
+        guard let source = TISCopyCurrentKeyboardInputSource()?.takeRetainedValue() else { return ("", "") }
         func property(_ key: CFString) -> String {
             guard let ptr = TISGetInputSourceProperty(source, key) else { return "" }
             return Unmanaged<CFString>.fromOpaque(ptr).takeUnretainedValue() as String
@@ -41,10 +44,10 @@ enum LayoutCheck {
         return (property(kTISPropertyInputSourceID), property(kTISPropertyLocalizedName))
     }
 
-    /// nil when supported, else the layout's name.
+    /// nil when supported, else the layout's or input method's name.
     static func unsupportedName() -> String? {
         let c = current()
-        return supported.contains(c.id) ? nil : c.name
+        return supported.contains(c.id) ? nil : (c.name.isEmpty ? "current" : c.name)
     }
 }
 

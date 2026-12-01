@@ -48,6 +48,18 @@ public struct ConfusionCounts: Sendable, Codable, Equatable {
     public var total: Int { counts.reduce(0) { $0 + $1.reduce(0) { $0 + Int($1) } } }
 }
 
+extension ConfusionCounts {
+    /// Always 27 × 27, whatever was saved: the channel model indexes every row and column.
+    public init(from decoder: any Swift.Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init()
+        guard let saved = try c.decodeIfPresent([[UInt32]].self, forKey: .counts) else { return }
+        for i in 0..<min(saved.count, Alphabet.size) {
+            for j in 0..<min(saved[i].count, Alphabet.size) { counts[i][j] = saved[i][j] }
+        }
+    }
+}
+
 /// log P(typed keys | intended word): the keyboard half of the noisy channel.
 public struct ChannelModel: Sendable {
     public let layout: KeyboardLayout

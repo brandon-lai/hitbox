@@ -41,6 +41,11 @@ final class EngineHost {
     private var unsupportedLayout: String?
     private(set) var presets: [String: DecoderConfig] = [:]
     private var today = EngineHost.dayKey()
+    /// Words learned on the key path, not yet written. Guarded by `lock`.
+    private var learned: [String] = []
+    /// What was last written, so an idle Mac doesn't rewrite the same rows every 30 seconds. Main thread only.
+    private var savedDays: [String: EngineStats] = [:]
+    private var savedPersonal: PersonalState?
     let store: PersonalStore?
     /// Called on the main thread after a word is rewritten, with the word as now shown.
     var onFix: ((String) -> Void)?
@@ -95,15 +100,16 @@ final class EngineHost {
                 let preset = presets[settings.preset] != nil ? settings.preset : "careful"
                 var decoder = Decoder(words: words, chars: chars, config: presets[preset]!)
                 decoder.validator = SpellCheckValidator()
-                var personal = store?.loadPersonal() ?? PersonalState()
-                if store?.loadPersonal() == nil { store?.savePersonal(personal) }
-                personal.doubleIntervals = Array(personal.doubleIntervals.suffix(200))
+                var personal = store?.openPersonal() ?? PersonalState()
+                personal.trim()
                 decoder.channel = ChannelModel(personal: personal.confusion)
                 let engine = Engine(decoder: decoder, mode: settings.mode, personal: personal)
                 engine.setAlternates(Self.presetOrder.compactMap { name in presets[name].map { (name, $0) } })
                 engine.onLearn = { [weak self] event in
-                    guard case .yourWord(let w) = event else { return }
-                    self?.store?.addYourWord(w)
+                    guard let self, case .yourWord(let w) = event else { return }
+                    // Called on the key path, under `lock`: the disk write waits for the main thread.
+                    learned.append(w)
+                    DispatchQueue.main.async { self.writeLearned() }
                 }
                 lock.lock()
                 self.presets = presets
@@ -143,7 +149,10 @@ final class EngineHost {
         if engine.mode == .shadow {
             lock.unlock()
             queue.async { [self] in
-                lock.lock(); _ = engine.handle(e); lock.unlock()
+                lock.lock()
+                // Queued just before a switch to fixing: where this key landed is no longer known.
+                if engine.mode == .shadow { _ = engine.handle(e) } else { engine.reset() }
+                lock.unlock()
             }
             return .pass
         }
@@ -159,11 +168,24 @@ final class EngineHost {
     /// Waits for shadow-mode work already queued (the self-test reads counts right after typing).
     func sync() { queue.sync {} }
 
-    /// The caret moved or focus changed: forget the word in progress.
+    /// The caret moved or focus changed: forget the word in progress. When fixing, that happens before the
+    /// next key is handled, so a fix can never land at the new caret. Shadow mode queues it behind its keys.
     func reset() {
+        lock.lock()
+        if let engine, engine.mode != .shadow {
+            engine.reset()
+            lock.unlock()
+            return
+        }
+        lock.unlock()
         queue.async { [self] in
             lock.lock(); engine?.reset(); lock.unlock()
         }
+    }
+
+    private func writeLearned() {
+        lock.lock(); let words = learned; learned = []; lock.unlock()
+        for w in words { store?.addYourWord(w) }
     }
 
     // MARK: Settings from the main thread
@@ -176,6 +198,7 @@ final class EngineHost {
     var inactive: Inactive? { lock.lock(); defer { lock.unlock() }; return inactiveLocked }
 
     func setMode(_ mode: Mode) {
+        sync()
         persist()
         lock.lock()
         if let engine {
@@ -204,47 +227,60 @@ final class EngineHost {
                         stats: engine?.stats ?? EngineStats(), presets: engine?.alternateStats ?? [:], loaded: engine != nil)
     }
 
-    /// Saves today's counts and your personal model. Rolls over at midnight.
+    /// Saves today's counts and your personal model when they changed. Rolls over at midnight. Main thread.
     func persist() {
         lock.lock()
         guard let engine, let store else { lock.unlock(); return }
+        engine.personal.trim()
         let stats = engine.stats, alternates = engine.alternateStats, personal = engine.personal, mode = engine.mode
         let preset = Settings.shared.preset
         let day = today
         let now = Self.dayKey()
         if now != today {
-            engine.flush()
+            // Words still in memory count toward the new day when they settle. Settling them now would
+            // split the word being typed, and its tail could be "fixed" as a word of its own.
             engine.resetStats()
             today = now
         }
         lock.unlock()
-        store.saveDay(.init(day: day, mode: mode.rawValue, preset: preset, stats: stats))
+        var rows = [PersonalStore.Day(day: day, mode: mode.rawValue, preset: preset, stats: stats)]
         if mode == .shadow {
-            for (p, s) in alternates { store.saveDay(.init(day: day, mode: "shadow-preset", preset: p, stats: s)) }
+            rows += alternates.map { PersonalStore.Day(day: day, mode: "shadow-preset", preset: $0.key, stats: $0.value) }
         }
-        store.savePersonal(personal)
+        for row in rows {
+            let key = "\(row.day)|\(row.mode)|\(row.preset)"
+            if savedDays[key] != row.stats, store.saveDay(row) { savedDays[key] = row.stats }
+        }
+        if now != day { savedDays = [:] }
+        if personal != savedPersonal, store.savePersonal(personal) { savedPersonal = personal }
     }
 
     func forget(word: String) {
         lock.lock(); engine?.forget(word: word); let p = engine?.personal; lock.unlock()
         store?.removeYourWord(word)
-        if let p { store?.savePersonal(p) }
+        if let p, store?.savePersonal(p) == true { savedPersonal = p }
     }
 
     func adopt(word: String) {
         lock.lock(); engine?.adopt(word: word); let p = engine?.personal; lock.unlock()
         store?.addYourWord(word.lowercased())
-        if let p { store?.savePersonal(p) }
+        if let p, store?.savePersonal(p) == true { savedPersonal = p }
     }
 
     func eraseEverything() {
-        store?.eraseEverything()
+        sync()
         lock.lock()
+        learned = []
         if let engine {
+            engine.discard()
             engine.personal = PersonalState()
             engine.resetStats()
             engine.decoder.channel = ChannelModel()
+            engine.setAlternates(Self.presetOrder.compactMap { name in presets[name].map { (name, $0) } })
         }
         lock.unlock()
+        store?.eraseEverything()
+        savedDays = [:]
+        savedPersonal = nil
     }
 }

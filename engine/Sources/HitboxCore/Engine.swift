@@ -132,6 +132,66 @@ public struct PersonalState: PersonalView, Codable, Sendable, Equatable {
         let p10 = Double(sorted[sorted.count / 10])
         return min(60, max(20, p10 * 0.6))
     }
+
+    static let pendingLimit = 10_000
+    static let revertLimit = 5_000
+
+    /// Keeps the learning tables bounded however long Hitbox runs, so the saved model stays small.
+    public mutating func trim() {
+        Self.trim(&pending, to: Self.pendingLimit)
+        Self.trim(&reverts, to: Self.revertLimit)
+        Self.trim(&wordReverts, to: Self.revertLimit)
+        if doubleIntervals.count > 200 { doubleIntervals.removeFirst(doubleIntervals.count - 200) }
+    }
+
+    /// Past `limit`, keeps the three quarters seen most, so trimming is rare.
+    static func trim<V: Comparable>(_ table: inout [UInt64: V], to limit: Int) {
+        guard table.count > limit else { return }
+        let kept = table.sorted { $0.value > $1.value }.prefix(limit * 3 / 4)
+        table = Dictionary(uniqueKeysWithValues: kept.map { ($0.key, $0.value) })
+    }
+}
+
+// Both are saved to disk (see PersonalStore). Decoding takes the fields it finds and defaults the rest,
+// so a save from an older or newer Hitbox still opens. Never rename or remove a saved field; add new
+// ones with a default, and decode them below too. HitboxCoreTests.StoreTests opens a store exactly as 0.1.0 wrote it.
+
+extension EngineStats {
+    public init(from decoder: any Swift.Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init()
+        func int(_ key: CodingKeys) throws -> Int { try c.decodeIfPresent(Int.self, forKey: key) ?? 0 }
+        keystrokes = try int(.keystrokes)
+        backspaces = try int(.backspaces)
+        words = try int(.words)
+        activeTypingMs = try c.decodeIfPresent(Double.self, forKey: .activeTypingMs) ?? 0
+        fixes = try int(.fixes)
+        keySwaps = try int(.keySwaps)
+        reverts = try int(.reverts)
+        editedFixes = try int(.editedFixes)
+        slips = try int(.slips)
+        slipKeys = try int(.slipKeys)
+        caught = try int(.caught)
+        caughtKeys = try int(.caughtKeys)
+        missed = try int(.missed)
+        wouldBeWrong = try int(.wouldBeWrong)
+        unconfirmed = try int(.unconfirmed)
+        wouldFix = try int(.wouldFix)
+    }
+}
+
+extension PersonalState {
+    public init(from decoder: any Swift.Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        // Without its salt none of the hashes mean anything: such a save is unreadable, not empty.
+        self.init(salt: try c.decode(UInt64.self, forKey: .salt))
+        yourWords = try c.decodeIfPresent(Set<UInt64>.self, forKey: .yourWords) ?? []
+        pending = try c.decodeIfPresent([UInt64: UInt8].self, forKey: .pending) ?? [:]
+        reverts = try c.decodeIfPresent([UInt64: UInt16].self, forKey: .reverts) ?? [:]
+        wordReverts = try c.decodeIfPresent([UInt64: UInt16].self, forKey: .wordReverts) ?? [:]
+        confusion = try c.decodeIfPresent(ConfusionCounts.self, forKey: .confusion) ?? ConfusionCounts()
+        doubleIntervals = try c.decodeIfPresent([Float].self, forKey: .doubleIntervals) ?? []
+    }
 }
 
 /// The session state machine. Feed it every key event; it answers what to do with the key.
@@ -191,7 +251,8 @@ public final class Engine {
     }
 
     public func setMode(_ m: Mode) {
-        flush()
+        // Forget the word in progress: what's typed next is not a word of its own.
+        reset()
         mode = m
         applyMode()
     }
@@ -310,6 +371,13 @@ public final class Engine {
     public func flush() {
         for t in tokens { if case .word(let w) = t { settle(w) } }
         tokens.removeAll()
+        lastFix = nil; lastSwap = nil; lastDrop = nil
+    }
+
+    /// Erase everything: drop the words in memory without counting or learning from them.
+    public func discard() {
+        tokens.removeAll()
+        bufferKnown = false
         lastFix = nil; lastSwap = nil; lastDrop = nil
     }
 
