@@ -9,7 +9,7 @@ enum Tune {
         let typed = Synthetic.typed(sents, seed: 5)
         let budget = Double(args.value("--wrong-budget") ?? "") ?? 0.5
 
-        func evaluate(_ config: DecoderConfig, mode: Mode) -> Tally {
+        @Sendable func evaluate(_ config: DecoderConfig, mode: Mode) -> Tally {
             let v = Variant(id: "T", label: "tune", mode: mode, config: config, params: ChannelParams())
             let r = Runner(base: base, variant: v)
             for s in typed { r.run(s) }
@@ -17,13 +17,7 @@ enum Tune {
         }
 
         func search(_ grid: [DecoderConfig], mode: Mode) -> (DecoderConfig, Tally)? {
-            var results = [(DecoderConfig, Tally)?](repeating: nil, count: grid.count)
-            let lock = NSLock()
-            DispatchQueue.concurrentPerform(iterations: grid.count) { i in
-                let t = evaluate(grid[i], mode: mode)
-                lock.lock(); results[i] = (grid[i], t); lock.unlock()
-            }
-            let all = results.compactMap { $0 }
+            let all = concurrentMap(grid) { ($0, evaluate($0, mode: mode)) }
             // The trade-off: the best fix rate reachable at each wrong-fix rate.
             var frontier: [(DecoderConfig, Tally)] = []
             for r in all.sorted(by: { $0.1.wrongPerThousand < $1.1.wrongPerThousand }) where r.1.fixedShare > (frontier.last?.1.fixedShare ?? -1) {
@@ -57,14 +51,9 @@ enum Tune {
         print("Word end: \(grid.count) settings on \(typed.count) synthetic sentences, wrong-fix budget \(budget) per 1,000 words")
         // Presets: the same search at a looser budget each, so shadow mode can show the trade-off on your typing.
         var presets: [String: DecoderConfig] = [:]
-        var results = [(DecoderConfig, Tally)?](repeating: nil, count: grid.count)
-        let lock = NSLock()
-        DispatchQueue.concurrentPerform(iterations: grid.count) { i in
-            let t = evaluate(grid[i], mode: .wordEnd)
-            lock.lock(); results[i] = (grid[i], t); lock.unlock()
-        }
+        let results = concurrentMap(grid) { ($0, evaluate($0, mode: .wordEnd)) }
         for (name, b) in [("careful", budget), ("balanced", budget * 2), ("eager", budget * 4)] {
-            let ok = results.compactMap { $0 }.filter { $0.1.wrongPerThousand <= b }
+            let ok = results.filter { $0.1.wrongPerThousand <= b }
             if let best = ok.max(by: { $0.1.fixedShare < $1.1.fixedShare }) {
                 presets[name] = best.0
                 print(String(format: "  preset %@ (≤ %.2f): %.1f%% fixed, %.2f wrong / 1,000", name, b, best.1.fixedShare * 100, best.1.wrongPerThousand))

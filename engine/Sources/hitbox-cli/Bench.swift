@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import os
 import HitboxCore
 
 // MARK: - Variants
@@ -84,6 +85,16 @@ func screenWords(_ text: String) -> [String] {
     }
     if !cur.isEmpty { out.append(normalizeWord(cur)) }
     return out.filter { !$0.isEmpty }
+}
+
+/// `concurrentPerform` that hands back each item's result, in order.
+func concurrentMap<T: Sendable, U: Sendable>(_ items: [T], _ transform: @Sendable (T) -> U) -> [U] {
+    let results = OSAllocatedUnfairLock(initialState: [U?](repeating: nil, count: items.count))
+    DispatchQueue.concurrentPerform(iterations: items.count) { i in
+        let value = transform(items[i])
+        results.withLock { $0[i] = value }
+    }
+    return results.withLock { $0.compactMap { $0 } }
 }
 
 // MARK: - Runner
@@ -529,8 +540,7 @@ enum Select {
                 let id = UInt64(f.lastPathComponent.split(separator: "_").first ?? "0") ?? 0
                 return ((id &* 0x9E3779B97F4A7C15) >> 33) % 2 == 0
             }
-        var sentences: [TypedSentence] = []
-        for f in files { if let p = Aalto.load(f) { sentences += p.sentences.compactMap(\.uncorrected) } }
+        let sentences: [TypedSentence] = files.compactMap { Aalto.load($0) }.flatMap { $0.sentences.compactMap(\.uncorrected) }
         print("Dev split: \(files.count) people, \(sentences.count) aligned sentences")
 
         var grid: [DecoderConfig] = []
@@ -546,14 +556,11 @@ enum Select {
                 }
             }
         }
-        var results = [(DecoderConfig, Tally)?](repeating: nil, count: grid.count)
-        let lock = NSLock()
-        DispatchQueue.concurrentPerform(iterations: grid.count) { i in
-            let r = Runner(base: base, variant: Variant(id: "S", label: "select", mode: .wordEnd, config: grid[i], params: ChannelParams()))
+        let all = concurrentMap(grid) { config -> (DecoderConfig, Tally) in
+            let r = Runner(base: base, variant: Variant(id: "S", label: "select", mode: .wordEnd, config: config, params: ChannelParams()))
             for s in sentences { r.run(s) }
-            lock.lock(); results[i] = (grid[i], r.tally); lock.unlock()
+            return (config, r.tally)
         }
-        let all = results.compactMap { $0 }
         var frontier: [(DecoderConfig, Tally)] = []
         for r in all.sorted(by: { $0.1.wrongPerThousand < $1.1.wrongPerThousand }) where r.1.fixedShare > (frontier.last?.1.fixedShare ?? -1) {
             frontier.append(r)
