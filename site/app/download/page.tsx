@@ -35,7 +35,7 @@ export default function DownloadPage() {
           <div className="grid gap-3">
             <h1 className="text-3xl sm:text-4xl">Hitbox for Mac</h1>
             <p className="text-muted-foreground">
-              Version {SITE.version}. macOS 14 or later, Apple silicon and Intel. A 10 MB download.
+              Version {SITE.version}. macOS 14 or later, Apple silicon and Intel. A 10&nbsp;MB download.
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
               <a href={SITE.download} className={buttonVariants({ size: "lg" })}>

@@ -48,8 +48,17 @@ export default function HowItWorks() {
         When you finish a word, Hitbox asks which word you most likely meant, given the keys you pressed. Each candidate is scored by
         how likely your keyboard is to turn it into those keys, times how likely the language model finds it:
       </p>
-      <p className="my-6 rounded-lg bg-well p-4 text-center font-mono" aria-label="Best reading equals the argmax over words of P of keys given word, times P of word to the power lambda">
-        best = argmax<sub>word</sub> P(keys | word) · P(word)<sup>λ</sup>
+      <p className="my-6 rounded-lg bg-well p-4 text-center font-mono">
+        <span className="sr-only">
+          Best reading equals the argmax over words of P of keys given word, times P of word to the power lambda
+        </span>
+        {/* Lines break only between terms. */}
+        <span aria-hidden="true">
+          best&nbsp;= argmax<sub>word</sub> <span className="whitespace-nowrap">P(keys | word)</span>&nbsp;·{" "}
+          <span className="whitespace-nowrap">
+            P(word)<sup>λ</sup>
+          </span>
+        </span>
       </p>
       <p className="text-muted-foreground">
         Candidates come from walking a trie of 43,000 words with at most two slips: a neighbour key, an extra key, a dropped key or a

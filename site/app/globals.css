@@ -207,9 +207,10 @@
   isolation: isolate;
 }
 .kb {
-  --u: min(2.6rem, calc((100cqi - 2px) / 15.25));
+  /* The keys span 14.75 pitches, from the left edge of ` to the right edge of return. */
+  --u: min(2.6rem, calc((100cqi - 2px) / 14.75));
   position: relative;
-  width: calc(var(--u) * 15.25);
+  width: calc(var(--u) * 14.75);
   height: calc(var(--u) * 5);
   margin-inline: auto;
 }
@@ -262,8 +263,9 @@
 /* Phones: only the letter keys, so each one stays big enough to read. */
 @container (width < 32rem) {
   .kb-wrap:not([data-still]) .kb {
-    --u: min(2.6rem, calc((100cqi - 2px) / 11.5));
-    width: calc(var(--u) * 11.5);
+    /* q to p: 10 pitches. */
+    --u: min(2.6rem, calc((100cqi - 2px) / 10));
+    width: calc(var(--u) * 10);
     height: calc(var(--u) * 3);
   }
   .kb-wrap:not([data-still]) .kb-key {

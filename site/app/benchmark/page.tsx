@@ -28,24 +28,28 @@ export default function Benchmark() {
           <TableHeader>
             <TableRow>
               <TableHead className="sticky left-0 z-10 bg-card px-4">Variant</TableHead>
-              <TableHead>Acts at</TableHead>
-              <TableHead className="text-right">Slips fixed</TableHead>
-              <TableHead className="text-right">Wrong / 1,000 words</TableHead>
-              <TableHead className="text-right">Key held, p99</TableHead>
+              <TableHead className="max-[27rem]:hidden">Acts at</TableHead>
+              {/* Headings wrap, so on a phone each column is as wide as its numbers and they stay on screen. */}
+              <TableHead className="text-right whitespace-normal">Slips fixed</TableHead>
+              <TableHead className="text-right whitespace-normal">Wrong / 1,000 words</TableHead>
+              <TableHead className="text-right whitespace-normal">Key held, p99</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {RESULTS.variants.map((v) => (
               <TableRow key={v.id} className={v.id === "V4" ? "bg-mark-wash" : undefined}>
                 <TableCell className={`sticky left-0 z-10 min-w-36 px-4 whitespace-normal ${v.id === "V4" ? "bg-mark-wash" : "bg-card"}`}>
-                  <span className="font-mono text-sm text-muted-foreground">{v.id}</span> {v.label}
-                  {v.id === "V4" && (
-                    <Badge variant="mark" className="ml-2">
-                      Default
-                    </Badge>
-                  )}
+                  {/* A gap, not a margin, so a badge that wraps starts at the left edge. */}
+                  <div className="flex flex-wrap items-baseline gap-x-2">
+                    <span>
+                      <span className="font-mono text-sm text-muted-foreground">{v.id}</span> {v.label}
+                    </span>
+                    {v.id === "V4" && <Badge variant="mark">Default</Badge>}
+                  </div>
+                  {/* Below 27rem, which covers phones, "Acts at" moves under the name so every score fits beside it. */}
+                  <span className="mt-1 block text-muted-foreground min-[27rem]:hidden">Acts at: {v.mode}</span>
                 </TableCell>
-                <TableCell>{v.mode}</TableCell>
+                <TableCell className="max-[27rem]:hidden">{v.mode}</TableCell>
                 <TableCell className="text-right">{pct(v.fixedShare)}</TableCell>
                 <TableCell className="text-right">{per1000(v.wrongPer1000)}</TableCell>
                 <TableCell className="text-right">{v.latencyP99us === null ? "–" : `${Math.round(v.latencyP99us)} µs`}</TableCell>

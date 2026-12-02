@@ -41,7 +41,7 @@ export default function Home() {
               <Download aria-hidden="true" />
               Download for Mac
             </Link>
-            <a href="#try" className={buttonVariants({ size: "lg", variant: "ghost" })}>
+            <a href="#try" className={cn(buttonVariants({ size: "lg", variant: "ghost" }), "max-sm:px-0")}>
               Try it on this page
             </a>
           </div>
@@ -53,7 +53,7 @@ export default function Home() {
 
       <section id="try" aria-labelledby="try-title" className="mx-auto max-w-6xl px-5 sm:px-8">
         <div className="rounded-2xl bg-card p-2 shadow-float">
-          <div className="grid gap-6 rounded-lg border border-border/60 p-5 sm:p-8">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-6 rounded-lg border border-border/60 p-5 sm:p-8">
             <div className="grid gap-2">
               <h2 id="try-title" className="text-2xl sm:text-3xl">
                 Go on, type badly
@@ -62,9 +62,15 @@ export default function Home() {
                 This is the decoder from the Mac app, running in your browser with 20,000 words instead of 43,000. The app also asks
                 macOS’s spell checker before changing a word, which a web page can’t.
               </p>
-              <Link href="/test" className={cn(buttonVariants({ variant: "link" }), "w-fit")}>
-                Or take a typing test, with Hitbox and without
-                <ArrowRight aria-hidden="true" />
+              {/* One run of text, so when it wraps the arrow stays after the last word. */}
+              <Link href="/test" className={cn(buttonVariants({ variant: "link" }), "w-fit whitespace-normal")}>
+                <span>
+                  Or take a typing test, with Hitbox and{" "}
+                  <span className="whitespace-nowrap">
+                    without
+                    <ArrowRight aria-hidden="true" className="ms-2 inline align-[-0.2em]" />
+                  </span>
+                </span>
               </Link>
             </div>
             <TypingDemo />
@@ -141,13 +147,24 @@ export default function Home() {
               {autocorrectRatio()} times fewer wrong fixes. Your own number while watching will read lower: it only counts slips you go
               back and fix yourself.
             </p>
-            <Link href="/benchmark" className={cn(buttonVariants({ variant: "link" }), "w-fit")}>
-              Every variant, and how it was measured
-              <ArrowRight aria-hidden="true" />
+            <Link href="/benchmark" className={cn(buttonVariants({ variant: "link" }), "w-fit whitespace-normal")}>
+              <span>
+                Every variant, and how it was{" "}
+                <span className="whitespace-nowrap">
+                  measured
+                  <ArrowRight aria-hidden="true" className="ms-2 inline align-[-0.2em]" />
+                </span>
+              </span>
             </Link>
           </div>
-          <div className="self-start overflow-x-auto rounded-xl bg-card shadow-border">
-            <table className="w-full text-left">
+          <div
+            role="region"
+            aria-label="Hitbox against macOS autocorrect, scrolls sideways"
+            tabIndex={0}
+            className="self-start overflow-x-auto overscroll-x-contain rounded-xl bg-card shadow-border"
+          >
+            {/* Below 24rem, a little less room per cell keeps the last digit of each figure on screen. */}
+            <table className="w-full text-left max-[24rem]:[&_td]:p-3 max-[24rem]:[&_td]:text-xl max-[24rem]:[&_th]:p-3">
               <caption className="sr-only">Hitbox against macOS autocorrect on the held-out test typists</caption>
               <thead className="text-sm text-muted-foreground">
                 <tr className="border-b border-border">

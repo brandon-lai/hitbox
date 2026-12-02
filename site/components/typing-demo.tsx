@@ -57,7 +57,13 @@ export function TypingDemo() {
   }, [models])
 
   const load = useCallback(() => {
-    loadModels().then(setModels, () => setFailed(true))
+    loadModels().then(
+      (m) => {
+        setModels(m)
+        setFailed(false)
+      },
+      () => setFailed(true),
+    )
   }, [])
 
   // Fetch the 1 MB model once the page is idle, or as soon as you reach for the box.

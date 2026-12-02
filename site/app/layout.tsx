@@ -7,8 +7,23 @@ import { KeyMark } from "@/components/key-mark"
 import { SITE } from "@/lib/site"
 
 // A face designed so similar letters can't be mistaken for each other, for a tool about telling keys apart.
-const sans = Atkinson_Hyperlegible_Next({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-sans", display: "swap" })
-const mono = Atkinson_Hyperlegible_Mono({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-mono", display: "swap" })
+const sans = Atkinson_Hyperlegible_Next({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-sans",
+  display: "swap",
+  // next/font has no metrics for these faces to size a stand-in, so name the stand-ins instead.
+  adjustFontFallback: false,
+  fallback: ["system-ui", "sans-serif"],
+})
+const mono = Atkinson_Hyperlegible_Mono({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-mono",
+  display: "swap",
+  adjustFontFallback: false,
+  fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas"],
+})
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),

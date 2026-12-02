@@ -13,7 +13,7 @@ export function HitAreaFigure() {
       <div className="kb-wrap rounded-xl bg-well p-4" data-still="" aria-hidden="true">
         <div
           className="kb"
-          style={{ "--u": "min(2.6rem, calc((100cqi - 2px) / 6))", width: "calc(var(--u) * 6)", height: "calc(var(--u) * 3)" } as React.CSSProperties}
+          style={{ "--u": "min(2.6rem, calc((100cqi - 2px) / 5))", width: "calc(var(--u) * 5)", height: "calc(var(--u) * 3)" } as React.CSSProperties}
         >
           {(["halo", "cap"] as const).map((layer) =>
             SHOWN.map((l) => {
