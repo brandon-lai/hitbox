@@ -87,11 +87,11 @@ Rendered pairs, measured with `contrast.mjs` on every route at 1440 and 390 wide
 
 ## Typography
 
-Atkinson Hyperlegible Next for everything, and Atkinson Hyperlegible Mono for key legends and code. It was designed by the Braille Institute so similar characters can't be confused: the slashed zero and the distinct capital I and lowercase l are deliberate, for a product about telling keys apart. Weights are 400 and 700 only. Body is 17px at 1.6; display text is fluid up to 72px (`clamp(2.5rem, 7vw, 4.5rem)`), tracked −0.02em, balanced.
+Atkinson Hyperlegible Next for everything, and Atkinson Hyperlegible Mono for key legends and code. It was designed by the Braille Institute so similar characters can't be confused: the slashed zero and the distinct capital I and lowercase l are deliberate, for a product about telling keys apart. Weights are 400 and 700 only. Body is 17px at 1.6; display text is fluid up to 72px (`clamp(2.5rem, 7vw, 4.5rem)`), tracked −0.02em, balanced. Both faces ship as Latin subsets, so the symbols they don't carry (µ, →, ⌘ ⌃ ⌥, λ) fall back to `system-ui` and `ui-monospace`, never the browser's serif default. next/font has no metrics for these faces, so `app/layout.tsx` names the fallback stacks itself.
 
 ## Layout
 
-A 72rem container with 20 or 32px gutters. Sections are separated by 96px. Text runs about 66 characters wide at most. The demo keyboard is one drawn object and scales as a whole to its container (container query units), so at 390px it is smaller, never reflowed.
+A 72rem container with 20 or 32px gutters. Sections are separated by 96px. Text runs about 66 characters wide at most. The demo keyboard is one drawn object and scales as a whole to its container (container query units), so at 390px it is smaller, never reflowed. Each keyboard is sized to its key span (14.75 key widths for the full board, 10 for the phone's letter rows, 5 for the hit-area figure), so it sits centred in its well. Every page reflows down to 320px without sideways scrolling: link buttons wrap rather than widen their column, an arrow stays with the last word of its link, and the formula breaks only between its terms. A table wider than the screen scrolls inside a labelled region you can reach with Tab. Below 24rem the home numbers table tightens its cells. Below 27rem, which covers phones, the benchmark folds "Acts at" under each variant's name so every score fits beside it; only at 320px does the last column scroll.
 
 ## Elevation and shapes
 
