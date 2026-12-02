@@ -305,11 +305,13 @@ struct OnboardingView: View {
                 Label("It keeps counts, never the text you type.", systemImage: "number")
                 Label("It stays out of password fields, terminals and code editors.", systemImage: "hand.raised")
             }
+            .labelStyle(IconColumnLabelStyle())
             .fixedSize(horizontal: false, vertical: true)
             Text("It starts by watching only. For your first couple of weeks it changes nothing, and shows you what it would have fixed.")
                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack {
                 Label(model.permitted ? "Access granted" : "Not allowed yet", systemImage: model.permitted ? "checkmark.circle.fill" : "circle.dashed")
+                    .labelStyle(IconColumnLabelStyle())
                     .foregroundStyle(model.permitted ? Color(nsColor: Brand.mark) : Color.secondary)
                 Spacer()
                 if !model.permitted {
@@ -323,5 +325,15 @@ struct OnboardingView: View {
         }
         .padding(28)
         .frame(width: 460)
+    }
+}
+
+/// Icons of different widths share one column, so every line of text starts at the same x.
+private struct IconColumnLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            configuration.icon.frame(width: 16)
+            configuration.title
+        }
     }
 }
