@@ -84,9 +84,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <Link className="text-link underline" href="/privacy">
                 Privacy
               </Link>
-              <a className="text-link underline" href={SITE.repo}>
-                Source on GitHub
-              </a>
             </nav>
           </div>
         </footer>

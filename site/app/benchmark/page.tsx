@@ -2,7 +2,6 @@ import type { Metadata } from "next"
 import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { RESULTS, pct, per1000, variant, words } from "@/lib/results"
-import { SITE } from "@/lib/site"
 
 export const metadata: Metadata = {
   title: "Benchmark",
@@ -113,11 +112,7 @@ export default function Benchmark() {
           ))}
         </ul>
         <p className="mt-6 text-muted-foreground">
-          The harness takes any decoder through the same interface. The code, the dataset download script and the full tables are{" "}
-          <a className="text-link underline" href={`${SITE.repo}/tree/main/bench`}>
-            in the repository
-          </a>
-          .
+          The harness takes any decoder through the same interface.
         </p>
       </section>
     </article>
