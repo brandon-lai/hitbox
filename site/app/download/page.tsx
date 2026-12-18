@@ -42,6 +42,9 @@ export default function DownloadPage() {
                 <Download aria-hidden="true" />
                 Download Hitbox {SITE.version}
               </a>
+              <a href={`${SITE.repo}/releases`} className={buttonVariants({ size: "lg", variant: "outline" })}>
+                All releases
+              </a>
             </div>
           </div>
         </div>
